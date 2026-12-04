@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажер: Ағылшын тілі (100-ден 25 сұрақ)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0284c7;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --exp-bg: rgba(56, 189, 248, 0.08);
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+    .hud {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .timer.warn { color: #facc15; border-color: #eab308; }
+    .timer.danger { color: var(--bad); border-color: var(--bad); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    button {
+      background: var(--accent-2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.98); }
+    button.secondary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .q-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .opts {
+      display: grid;
+      gap: 9px;
+    }
+    .opt {
+      text-align: left;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 500;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .opt.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #dcfce7;
+    }
+    .opt.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: #fee2e2;
+    }
+    .opt-key {
+      color: var(--muted);
+      font-weight: 700;
+      min-width: 20px;
+    }
+    .explanation {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--exp-bg);
+      border-left: 3px solid var(--accent);
+      color: #e2e8f0;
+      font-size: 0.93rem;
+      display: none;
+    }
+    .explanation.show {
+      display: block;
+    }
+    .explanation strong {
+      color: var(--accent);
+    }
+    .result-box {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 22px;
+      margin-top: 18px;
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .score-big {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Ағылшын тілі — Шағын тест (100-ден 25 сұрақ)</h1>
+        <div class="sub" id="modeLabel">Режим: кездейсоқ таңдау • 4–5 нұсқа + түсіндірмелер</div>
+      </div>
+      <div class="hud">
+        <div class="badge" id="progressBadge">Жауап берілді: 0 / 25</div>
+        <div class="badge timer" id="timerBadge">50:00</div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button id="newTestBtn">Жаңа тест (25 сұрақ)</button>
+      <button class="secondary" id="mistakesBtn" disabled>Тек қателерді өту (0)</button>
+      <button class="secondary" id="pauseBtn">Кідірту</button>
+      <button class="secondary" id="finishBtn">Аяқтау және тексеру</button>
+    </div>
+
+    <main id="quizContainer"></main>
+
+    <section class="result-box" id="resultBox">
+      <div class="score-big" id="scoreText"></div>
+      <div class="sub" id="scoreDetails"></div>
+    </section>
+  </div>
+
+  <script>
+    const BANK = [
+      {
+        q: "Choose the correct one",
+        opts: ["We have English classes twice a week.", "We has English classes twice a week.", "Twice a week we have English classes.", "We twice a week have English classes.", "We have English classes two a week."],
+        ans: "We have English classes twice a week.",
+        exp: "Present Simple шағында We есімдігімен have етістігі қолданылады (has емес), ал жиілік/мерзімділік пысықтауышы twice a week («аптасына екі рет») сөйлем соңында тұрады."
+      },
+      {
+        q: "Have you been to London? (ever)",
+        opts: ["Have you ever been to London?", "Have ever you been to London?", "Have you been ever to London?", "Ever have you been to London?", "Have you been to London ever?"],
+        ans: "Have you ever been to London?",
+        exp: "Present Perfect сұраулы сөйлемінде ever («қашан да болсын») үстеуі бастауыштан (you) кейін және been етістігінің алдында қойылады."
+      },
+      {
+        q: "Our friends must write tests. (often)",
+        opts: ["Our friends must often write tests", "Our friends often must write tests", "Often our friends must write tests", "Our friends must write tests often", "Our often friends must write tests"],
+        ans: "Our friends must often write tests",
+        exp: "Often («жиі») үстеуі must модаль етістігінен кейін және негізгі write етістігінің алдында тұрады."
+      },
+      {
+        q: "They go swimming in the lake. (sometimes)",
+        opts: ["They sometimes go swimming in the lake", "They go sometimes swimming in the lake", "They go swimming sometimes in the lake", "They go swimming in the lake sometimes", "They go swimming in sometimes the lake"],
+        ans: "They sometimes go swimming in the lake",
+        exp: "Present Simple шағында sometimes («кейде») үстеуі әдетте негізгі іс-әрекет етістігінің (go) алдында қойылады."
+      },
+      {
+        q: "The weather is bad in November. (always)",
+        opts: ["The weather is always bad in November.", "The weather is bad in always November.", "Always the weather is bad in November.", "The weather is bad always in November.", "The weather is bad in November always."],
+        ans: "The weather is always bad in November.",
+        exp: "Always («әрқашан») үстеуі to be етістігінің формасынан (мұнда — is) КЕЙІН қойылады."
+      },
+      {
+        q: "Peggy and Frank are late. (usually)",
+        opts: ["Peggy and Frank are usually late.", "Peggy and Frank are late usually.", "Peggy and Frank usually are late.", "Usually Peggy and Frank are late.", "Peggy usually and Frank are late."],
+        ans: "Peggy and Frank are usually late.",
+        exp: "Always сияқты usually («әдетте») үстеуі де to be етістігінің формасынан (are) КЕЙІН тұрады."
+      },
+      {
+        q: "I have met him before. (never)",
+        opts: ["I have never met him before.", "I never have met him before.", "I have met never him before.", "Never I have met him before.", "I have met him before never."],
+        ans: "I have never met him before.",
+        exp: "Present Perfect шағында never («ешқашан») үстеуі көмекші етістік (have) пен есімше (met) арасында қойылады."
+      },
+      {
+        q: "John watches TV. (seldom)",
+        opts: ["John seldom watches TV.", "Seldom John watches TV.", "John watches seldom TV.", "John watches TV seldom.", "TV John watches seldom."],
+        ans: "John seldom watches TV.",
+        exp: "Seldom («сирек») үстеуі Present Simple шағында негізгі етістіктің (watches) алдында тұрады."
+      },
+      {
+        q: "She will love him. (always)",
+        opts: ["She will always love him.", "She will love always him.", "She always will love him.", "She will love him always.", "Always she will love him."],
+        ans: "She will always love him.",
+        exp: "Will көмекші етістігі бар күрделі баяндауышта always үстеуі will-ден кейін және love етістігінің алдында қойылады."
+      },
+      {
+        q: "________ don't you do your home task?",
+        opts: ["Why", "Where", "What", "When", "How"],
+        ans: "Why",
+        exp: "Үй тапсырмасын орындамаудың себебін сұрағанда Why («Неге / Неліктен») сұрау есімдігі дұрыс."
+      },
+      {
+        q: "Pete ... married, but he doesn't have children.",
+        opts: ["is", "been", "are", "were", "am"],
+        ans: "is",
+        exp: "Жекеше түрдің III жағында (Pete = he) осы шақта to be етістігінің is формасы қолданылады (be married — «үйленген / тұрмыста»)."
+      },
+      {
+        q: "They ... a big house by the sea.",
+        opts: ["have", "having", "has", "are have", "hasn’t"],
+        ans: "have",
+        exp: "Present Simple шағында They есімдігімен have («ие болу / бар») етістігі қолданылады."
+      },
+      {
+        q: "More women ... these days.",
+        opts: ["are working", "is working", "was working", "were worked", "are worked"],
+        ans: "are working",
+        exp: "These days («қазіргі кезде») маркері қазіргі үдеріс/тенденцияны білдіреді — Present Continuous (are + V-ing). Women — көпше түр, сондықтан are."
+      },
+      {
+        q: "... were you yesterday? I called you many times.",
+        opts: ["Where", "Why", "What", "When", "How many"],
+        ans: "Where",
+        exp: "Келесі сөйлемнің мағынасына («Саған көп рет қоңырау шалдым») сай кеше қай жерде болғанын сұрайды: Where («Қайда»)."
+      },
+      {
+        q: "After I ... school, I took a job on the railways.",
+        opts: ["left", "leave", "was left", "am leave", "leaved"],
+        ans: "left",
+        exp: "Баяндау өткен шақта өтеді (took — Past Simple). Leave — бұрыс етістік, өткен шақтағы түрі — left (leave school — «мектеп бітіру»)."
+      },
+      {
+        q: "I ... a new computer last week, so I can work at home.",
+        opts: ["bought", "buyed", "buy", "have bought", "will buy"],
+        ans: "bought",
+        exp: "Last week («өткен аптада») маркері Past Simple шағын талап етеді. Buy бұрыс етістігінің өткен шақ түрі — bought."
+      },
+      {
+        q: "... time do you spend on home work?",
+        opts: ["How much", "How many", "What", "When", "How long"],
+        ans: "How much",
+        exp: "Time («уақыт») сөзі саналмайтын зат есім, сондықтан онымен How much («Қанша») қолданылады."
+      },
+      {
+        q: "We can't play tennis because it … .",
+        opts: ["is raining", "rain", "was rained", "rains", "were raining"],
+        ans: "is raining",
+        exp: "Іс-әрекет дәл қазір жүріп жатыр және теннис ойнауға кедергі келтіреді — Present Continuous: it is raining («жаңбыр жауып тұр»)."
+      },
+      {
+        q: "I … have to get up early on Sundays, I can stay in bed late.",
+        opts: ["don’t", "haven’t", "did", "do", "didn’t"],
+        ans: "don’t",
+        exp: "Осы шақта «ерте тұрудың қажеті жоқ» деген болымсыз мағына I есімдігімен don’t have to арқылы беріледі."
+      },
+      {
+        q: "... you have a nice time yesterday?",
+        opts: ["Did", "Have", "Had", "Was", "Does"],
+        ans: "Did",
+        exp: "Yesterday («кеше») маркері Past Simple шағын көрсетеді. Have мағыналық етістігімен өткен шақтағы сұрау Did арқылы жасалады."
+      },
+      {
+        q: "What ... you ... after you got home?",
+        opts: ["did, do", "do, do", "are, do", "have, do", "were, do"],
+        ans: "did, do",
+        exp: "Екінші бөлігі (after you got home) Past Simple шағында тұр. Өткен шақтағы іс-әрекет туралы сұрақ did + бастапқы do етістігімен құралады: What did you do...?"
+      },
+      {
+        q: "He's going to Spain, ... he's learning Spanish.",
+        opts: ["so", "but", "although", "because", "unfortunately"],
+        ans: "so",
+        exp: "So («сондықтан / сол себепті») жалғаулығы себеп («Испанияға бара жатыр») пен салдарды («испан тілін үйреніп жүр») байланыстырады."
+      },
+      {
+        q: "He passed all his exams ... he worked hard.",
+        opts: ["because", "however", "but", "so", "while"],
+        ans: "because",
+        exp: "Because («өйткені / себебі») жалғаулығы емтихандарды сәтті тапсырудың себебін («көп еңбектенді») көрсетеді."
+      },
+      {
+        q: "She's very quiet, ... I'm a lot more sociable.",
+        opts: ["but", "however", "because", "so", "while"],
+        ans: "but",
+        exp: "But («бірақ») жалғаулығы екі қасиетті қарсы қояды: оның тұйықтығы мен сөйлеушінің ашықтығын."
+      },
+      {
+        q: "When Sally was at school, she ... in a football team.",
+        opts: ["played", "play", "was played", "plays", "playing"],
+        ans: "played",
+        exp: "Өткен шақ туралы айтылып тұр (When Sally was at school) — Past Simple, белсенді іс-әрекет («командада ойнады»), сондықтан played."
+      },
+      {
+        q: "When George was young, he always ... to school.",
+        opts: ["walked", "walking", "was walk", "walk", "walks"],
+        ans: "walked",
+        exp: "Өткен шақтағы қайталанатын іс-әрекет (When George was young) Past Simple шағында walked («жаяу жүретін») түрінде беріледі."
+      },
+      {
+        q: "When we arrived at the party, guests … .",
+        opts: ["were dancing", "are dancing", "dances", "dance", "dancing"],
+        ans: "were dancing",
+        exp: "Өткен шақтағы басқа оқиға кезінде (arrived) созылып жатқан іс-әрекет — Past Continuous. Guests — көпше түр, сондықтан were dancing."
+      },
+      {
+        q: "He saw the accident, when he ... home after work.",
+        opts: ["was coming", "is coming", "come", "were coming", "comes"],
+        ans: "was coming",
+        exp: "Өткен шақта созылып жатқан іс-әрекет («үйге қайтып келе жатқанда»), оны saw оқиғасы бөлді — Past Continuous: was coming."
+      },
+      {
+        q: "I didn't see their faces, because they ... masks.",
+        opts: ["were wearing", "weared", "wore", "are wearing", "wearing"],
+        ans: "were wearing",
+        exp: "Өткен шақтағы сәтте («жүздерін көрмедім») олардың бетінде маска тағылған үдеріс жүріп жатты — Past Continuous: were wearing."
+      },
+      {
+        q: "I met Susan while I ... at the bus stop.",
+        opts: ["was waiting", "waited", "am waiting", "wait", "waiting"],
+        ans: "was waiting",
+        exp: "While («...кезінде / ...барысында») жалғаулығы әдетте Past Continuous шағындағы созылмалы іс-әрекетті енгізеді — was waiting."
+      },
+      {
+        q: "Yesterday I ... an argument with my boss.",
+        opts: ["had", "have", "are having", "was having", "am have"],
+        ans: "had",
+        exp: "Yesterday сөзі Past Simple шағын білдіреді. Have етістігінің өткен шақтағы формасы (have an argument — «айтысып қалу») — had."
+      },
+      {
+        q: "When we went to the park, they ... the windows open.",
+        opts: ["left", "were leaving", "leave", "are leaving", "didn't leaved"],
+        ans: "left",
+        exp: "Өткен шақтағы нақты іс-әрекет/нәтиже («терезелерді ашық қалдырды») went етістігімен қатар Past Simple шағында — left."
+      },
+      {
+        q: "Tracy waited .....the bus station for an hour.",
+        opts: ["at", "under", "across", "into", "on"],
+        ans: "at",
+        exp: "Нақты бір орынды/нүктені көрсеткенде at демеулігі қолданылады (at the bus station — «аялдамада / автовокзалда»)."
+      },
+      {
+        q: "You can get there ..... bus or ..... foot.",
+        opts: ["by / on", "with /with", "on / on", "by / by", "on / by"],
+        ans: "by / on",
+        exp: "Тұрақты тіркестер: by bus («автобуспен») және on foot («жаяу»)."
+      },
+      {
+        q: "We ... having a holiday soon.",
+        opts: ["are", "can", "want", "would like", "are going to"],
+        ans: "are",
+        exp: "Жақын арадағы жоспарланған іс-әрекет (soon) Present Continuous арқылы беріледі: We are having."
+      },
+      {
+        q: "We ... planning to set up a new company.",
+        opts: ["are", "are going to", "promise", "think", "would love"],
+        ans: "are",
+        exp: "Planning есімшесінің алдында to be көмекші етістігінің тиісті формасы қажет — We are planning («біз жоспарлап отырмыз»)."
+      },
+      {
+        q: "What ... .... after this course?.",
+        opts: ["are you planning to do", "would like you", "are you going to", "you can", "you think"],
+        ans: "are you planning to do",
+        exp: "Сұраулы сөйлемде көмекші етістік пен бастауыштың орналасуы (are you planning) және мағыналық инфинитив (to do) сақталады."
+      },
+      {
+        q: "I ... to find a job.",
+        opts: ["hope", "enjoy", "am thinking of", "can", "loving"],
+        ans: "hope",
+        exp: "Hope етістігі to бөлшегі бар инфинитивпен тіркеседі: hope to find («табуға үміттенемін»)."
+      },
+      {
+        q: "Soon holidays! Where ... this summer?",
+        opts: ["are you going", "shall you go", "you are going", "plan you go", "are you plan"],
+        ans: "are you going",
+        exp: "Жақын демалыс/жаз жоспарлары туралы сұрақ Present Continuous шағында сұраулы сөз тәртібімен қойылады: Where are you going?"
+      },
+      {
+        q: "We ... seeing you again next holiday.",
+        opts: ["are looking forward to", "want to", "would love to", "want", "are looking forward"],
+        ans: "are looking forward to",
+        exp: "Look forward to doing smth («бір нәрсені асыға күту») тұрақты орамы to демеулігін және -ing формасын (seeing) талап етеді."
+      },
+      {
+        q: "Is she writing to Leonardo di Caprio?. – Yes, she is in love with ..... !",
+        opts: ["him", "her", "his", "he", "that"],
+        ans: "him",
+        exp: "With демеулігінен кейін табыс/жанама септіктегі him есімдігі қолданылады («оған ғашық»)."
+      },
+      {
+        q: "I can't understand ..... when she speaks German with ..... .",
+        opts: ["her / me", "him / me", "us / it", "they / me", "- / me"],
+        ans: "her / me",
+        exp: "Екі есімдік те understand етістігі мен with демеулігінен кейін тұр: her («оны») және me («маған»)."
+      },
+      {
+        q: "The level, when water _______ at sea, is 212 degrees Fahrenheit.",
+        opts: ["boils", "is boiling", "boiled", "to boil", "will boil"],
+        ans: "boils",
+        exp: "Жалпыға ортақ физикалық заңдылық Present Simple арқылы беріледі; water саналмайтын зат есім (жекеше түр сияқты), сондықтан boils."
+      },
+      {
+        q: "I ... tomatoes and potatos in my garden.",
+        opts: ["usually grow", "am usually growing", "grows", "is growing", "am grow"],
+        ans: "usually grow",
+        exp: "Usually үстеуі тұрақты әрекетті көрсетеді — Present Simple. I есімдігімен етістік бастапқы grow түрінде тұрады."
+      },
+      {
+        q: "Do you speak English? I …. My brother is teaching me.",
+        opts: ["am learning", "learn", "learns", "learning", "are learning"],
+        ans: "am learning",
+        exp: "Келесі сөйлем («Ағам маған үйретіп жатыр») қазіргі уақыттағы уақытша үйрену үдерісін көрсетеді — Present Continuous: am learning."
+      },
+      {
+        q: "I would like to lose weight, so I ... supper this week.",
+        opts: ["do not eat", "am not eating", "not eat", "does’t eat", "don’t eated"],
+        ans: "do not eat",
+        exp: "Бұл сұрақтың кілтінде осы шақтағы әдет/қағида ретінде Present Simple — do not eat таңдалған."
+      },
+      {
+        q: "Tom is in Warsaw at the moment. He ... at the Mariott Hotel.",
+        opts: ["is staying", "stays", "stay", "are staying", "staying"],
+        ans: "is staying",
+        exp: "At the moment («дәл қазір») маркері қонақүйде уақытша тұруды білдіреді — Present Continuous: is staying."
+      },
+      {
+        q: "Can you see those people? I wonder what ... about.",
+        opts: ["they are talking", "do they talk", "are they talk", "does’n talking", "talk"],
+        ans: "they are talking",
+        exp: "I wonder what... жанама сұрағында тікелей сөз тәртібі (бастауыш + баяндауыш) сақталады және қазіргі іс-әрекет үшін Present Continuous қолданылады: they are talking."
+      },
+      {
+        q: "He is amazingly talented at languages. He ... seven languages very well.",
+        opts: ["speaks", "is speaking", "speak", "are speaking", "speaking"],
+        ans: "speaks",
+        exp: "Тұрақты қабілет/дағды («жеті тілде жақсы сөйлейді») Present Simple арқылы беріледі; He үшін -s жалғауы қосылады: speaks."
+      },
+      {
+        q: "Usually I ... at 3.00, but this month I have worked until 5.00 to earn more money.",
+        opts: ["finish", "am finishing", "finishes", "is finish", "are finishing"],
+        ans: "finish",
+        exp: "Usually сөзі уақытша өзгеріске (this month) қарсы қойылады және Present Simple — finish формасын талап етеді."
+      },
+      {
+        q: "Kelly knows ..... about computers. She is a computer programmer.",
+        opts: ["everything", "something", "anything", "some", "any"],
+        ans: "everything",
+        exp: "Мағынасы бойынша («ол бағдарламашы») ол компьютер туралы «бәрін» біледі — everything есімдігі."
+      },
+      {
+        q: "Will you give me ..... to drink, please? I'm thirsty.",
+        opts: ["something", "anything", "nothing", "some", "no"],
+        ans: "something",
+        exp: "Сыпайы өтініш/ұсыныста (Will you give me...?) something («ішетін бірдеңе») қолданылады."
+      },
+      {
+        q: "There is ..... in the next room, who wants to speak to you.",
+        opts: ["somebody", "anybody", "nobody", "some", "any"],
+        ans: "somebody",
+        exp: "Болымды сөйлемде белгісіз адам туралы айтқанда somebody («біреу») қолданылады."
+      },
+      {
+        q: "Sam's pen is broken; he has got ..... to write with.",
+        opts: ["nothing", "something", "anything", "some", "any"],
+        ans: "nothing",
+        exp: "Has got болымды тұрғанымен, мағынасы болымсыз («қаламы сынып қалды, жазатын ештеңесі жоқ») — nothing («ештеңе») қолданылады."
+      },
+      {
+        q: "The policeman wanted me to tell him ..... I know.",
+        opts: ["everything", "something", "anything", "every", "some"],
+        ans: "everything",
+        exp: "Мағынасы бойынша полиция қызметкеріне білетін «бәрін» айту керек — everything."
+      },
+      {
+        q: "I don't want ..... to help me. I can very well do it myself.",
+        opts: ["anybody", "somebody", "nobody", "any", "no"],
+        ans: "anybody",
+        exp: "Болымсыз сөйлемде (don't want) anybody («ешкімнің») есімдігі қолданылады."
+      },
+      {
+        q: "The museum is free. It doesn't cost ..... to go in.",
+        opts: ["anything", "something", "nothing", "any", "no"],
+        ans: "anything",
+        exp: "Doesn't cost («тұрмайды») болымсыз формасынан кейін anything («ештеңе») қолданылады."
+      },
+      {
+        q: "Would you like ..... to drink? – Yes, please – a glass of apple juice.",
+        opts: ["something", "anything", "nothing", "somebody", "anybody"],
+        ans: "something",
+        exp: "Would you like something...? үлгісінде something («бірдеңе») қолданылады."
+      },
+      {
+        q: "Let's have dinner. ..... is hungry.",
+        opts: ["everybody", "somebody", "anybody", "every", "some"],
+        ans: "everybody",
+        exp: "Кешкі асқа шақыру мағынасына («бәрі ашықты») everybody («бәрі / әркім») есімдігі сай келеді."
+      },
+      {
+        q: "It's autumn. You can see yellow leaves .....",
+        opts: ["everywhere", "somewhere", "nowhere", "somebody", "some"],
+        ans: "everywhere",
+        exp: "Күзде сары жапырақтар «барлық жерде / жан-жақта» көрінеді — everywhere."
+      },
+      {
+        q: "Where ..... Susanne live?",
+        opts: ["Does", "Do", "Are", "Is", "was"],
+        ans: "Does",
+        exp: "Susanne — she (жекеше түр, III жақ), Present Simple шағында сұрау Does көмекші етістігімен жасалады."
+      },
+      {
+        q: "What ..... you usually eat for breakfast?",
+        opts: ["Do", "Does", "Is", "Are", "Were"],
+        ans: "Do",
+        exp: "You есімдігі және usually үстеуі бар Present Simple сұрағында Do көмекші етістігі қолданылады."
+      },
+      {
+        q: "Where ... you live?",
+        opts: ["Do", "Does", "Are", "Is", "Am"],
+        ans: "Do",
+        exp: "You есімдігі және live мағыналық етістігімен Present Simple шағында Do қолданылады."
+      },
+      {
+        q: "... you speak English?",
+        opts: ["Do", "Does", "Is", "Are", "Im"],
+        ans: "Do",
+        exp: "You есімдігімен speak мағыналық етістігіне қойылатын жалпы сұрақ Do сөзінен басталады."
+      },
+      {
+        q: "... she have a car?",
+        opts: ["Does", "Do", "Is", "Are", "Am"],
+        ans: "Does",
+        exp: "She бастауышымен Present Simple шағында Does көмекші етістігі қолданылады."
+      },
+      {
+        q: "... hearing bad news make you depressed?",
+        opts: ["Does", "Do", "Is", "Are", "Am"],
+        ans: "Does",
+        exp: "Hearing bad news герундийлік тіркесі біртұтас бастауыш (it) ретінде жүреді, сондықтан Does көмекші етістігі қажет."
+      },
+      {
+        q: "... you like chocolate?",
+        opts: ["Do", "Does", "Am", "Is", "Are"],
+        ans: "Do",
+        exp: "Like мағыналық етістік, бастауыш you — Present Simple шағында Do қолданылады."
+      },
+      {
+        q: "How often ..... you rent a video?",
+        opts: ["Do", "Does", "Are", "Is", "Am"],
+        ans: "Do",
+        exp: "You есімдігімен Present Simple шағында Do қолданылады."
+      },
+      {
+        q: "... it rain a lot in Vienna?",
+        opts: ["Does", "Do", "Is", "Are", "Am"],
+        ans: "Does",
+        exp: "It бастауышы және rain мағыналық етістігімен Present Simple шағында Does қолданылады."
+      },
+      {
+        q: "... they live in London?",
+        opts: ["Do", "Does", "Are", "Is", "Am"],
+        ans: "Do",
+        exp: "Көпше түрдегі they есімдігімен Present Simple шағында Do қолданылады."
+      },
+      {
+        q: "When can we meet again?",
+        opts: ["When you are free", "It was two days ago.", "Can you help me?", "Yes, of course", "Thank you"],
+        ans: "When you are free",
+        exp: "«Қашан қайта кездесе аламыз?» сұрағына уақыт/шарт мағынасындағы қисынды жауап — «Бос болғаныңда» (When you are free)."
+      },
+      {
+        q: "When do you study?",
+        opts: ["in the evenings", "at school", "in the library", "of, course", "at university"],
+        ans: "in the evenings",
+        exp: "When сұрау сөзі уақытты сұрайды, сондықтан in the evenings («кешке / кешкісін») нұсқасы сәйкес келеді."
+      },
+      {
+        q: "Let's have dinner now.",
+        opts: ["Tom isn't here yet", "You aren't eating.", "There aren't any.", "Have you a book?", "Don't you?"],
+        ans: "You aren't eating.",
+        exp: "Диалог мағынасына сай жауап («Қазір кешкі ас ішейік. — Сен жеп отырған жоқсың ғой»)."
+      },
+      {
+        q: "The snow was ...... heavily when I left the house.",
+        opts: ["falling", "dropping", "landing", "descending", "rising"],
+        ans: "falling",
+        exp: "Қар туралы ағылшынша snow was falling («қар жауып тұрды») деп айтылады."
+      },
+      {
+        q: "I can't find my keys anywhere - I ...... have left them at work.",
+        opts: ["must", "can", "ought", "would", "to be"],
+        ans: "must",
+        exp: "Must + have + V3 (must have left) өткен шақтағы күшті болжамды білдіреді («жұмыста қалдырып кеткен сияқтымын»)."
+      },
+      {
+        q: "When a car pulled out in front of her, Jane did well not to ...... control of her bicycle.",
+        opts: ["lose", "miss", "fail", "drop", "find"],
+        ans: "lose",
+        exp: "Lose control — «басқаруды жоғалту» тұрақты тіркесі."
+      },
+      {
+        q: "According to Richard's ...... the train leaves at 7 o'clock.",
+        opts: ["information", "opinion", "advice", "knowledge", "level"],
+        ans: "information",
+        exp: "Пойыздың жүру уақыты туралы мәлімет/дерек мағынасында information («ақпарат / мәлімет») сөзі дұрыс."
+      },
+      {
+        q: "When you stay in a country for some time you get used to the people's ...... of life.",
+        opts: ["way", "habit", "custom", "system", "life"],
+        ans: "way",
+        exp: "Way of life — «өмір салты» тұрақты тіркесі."
+      },
+      {
+        q: "The builders are ...... good progress with the new house.",
+        opts: ["making", "getting", "doing", "taking", "thinking"],
+        ans: "making",
+        exp: "Ағылшын тілінде make progress («ілгерілеу / табысқа жету») тіркесі қолданылады."
+      },
+      {
+        q: "She is now taking a more positive ...... to her studies and should do well.",
+        opts: ["attitude", "behaviour", "manner", "style", "life"],
+        ans: "attitude",
+        exp: "Attitude to studies тіркесі «оқуға деген көзқарас» дегенді білдіреді."
+      },
+      {
+        q: "What differences are there ...... the English spoken in the UK and the English spoken in the US?",
+        opts: ["between", "among", "beside", "with", "and"],
+        ans: "between",
+        exp: "Екі нақты нысан (Ұлыбритания мен АҚШ ағылшын тілі) арасындағы айырмашылықты айтқанда between («арасында») демеулігі қолданылады."
+      },
+      {
+        q: "At 6 p.m. I started to get angry with him because he was late ....",
+        opts: ["as usual", "in general", "typically", "usually", "never"],
+        ans: "as usual",
+        exp: "Сөйлем соңындағы as usual («әдеттегідей») орамы кешігудің үйреншікті жағдай екенін көрсетеді."
+      },
+      {
+        q: "A local company has agreed to ...... the school team with football shirts.",
+        opts: ["supply", "contribute", "give", "produce", "type"],
+        ans: "supply",
+        exp: "Supply somebody with something құрылымы «біреуді бір нәрсемен қамтамасыз ету» дегенді білдіреді."
+      },
+      {
+        q: "I really enjoy stories that are ...... in the distant future.",
+        opts: ["set", "found", "put", "placed", "take"],
+        ans: "set",
+        exp: "Be set in the future — «оқиғасы болашақта өтетін» (шығарма/фильм туралы)."
+      },
+      {
+        q: "That old saucepan will come in ...... when we go camping.",
+        opts: ["handy", "convenient", "fitting", "suitable", "going"],
+        ans: "handy",
+        exp: "Come in handy — «кәдеге жарау / пайдасы тию» идиомалық тіркесі."
+      },
+      {
+        q: "You should not have a dog if you are not ...... to look after it.",
+        opts: ["prepared", "adapted", "arranged", "decided", "get"],
+        ans: "prepared",
+        exp: "Be prepared to do smth — «бір нәрсеге дайын болу»."
+      },
+      {
+        q: "The windows in my flat are dirty. I haven't cleaned them yet. I ..... it this Saturday.",
+        opts: ["am going to do", "will do", "will be doing", "am doing", "is going to do"],
+        ans: "am going to do",
+        exp: "Қазіргі жағдайға (терезелер кір) сүйеніп, жақын күнге қабылданған ниет/жоспар to be going to do арқылы беріледі — am going to do."
+      },
+      {
+        q: "Who ..... of the dog when you go to America?",
+        opts: ["is going to take care", "will take care", "will be taking care", "is taking care", "will be"],
+        ans: "is going to take care",
+        exp: "Сапар кезінде итті қарау жоспары туралы айтылады; Who («Кім?») сұрау есімдігімен жекеше түрдегі is going to take care қолданылады."
+      },
+      {
+        q: "I see a man ___ the corner.",
+        opts: ["at", "in", "on", "under", "in front"],
+        ans: "at",
+        exp: "At the corner («бұрышта» — көше, ғимарат бұрышы) тұрақты тіркесі."
+      },
+      {
+        q: "She left _____ saying good bye.",
+        opts: ["without", "not", "no", "didn`t", "doesn`t"],
+        ans: "without",
+        exp: "Without («-сыз / -сіз / болмай») демеулігі герундиймен (V-ing) қолданылады: without saying good bye («қоштаспай»)."
+      },
+      {
+        q: "I ..... to a party tomorrow. Would you like to come?",
+        opts: ["am going", "will be going", "will go", "will have gone", "is going"],
+        ans: "am going",
+        exp: "Ертеңге (tomorrow) жоспарланған/келісілген іс-әрекет жиі Present Continuous арқылы беріледі: I am going to a party."
+      },
+      {
+        q: "My young son _____ to read at the moment.",
+        opts: ["is learning", "is becoming", "is spending", "is learnt", "is climbing"],
+        ans: "is learning",
+        exp: "At the moment («дәл қазір») тіркесі және «оқуды үйреніп жатыр» мағынасы Present Continuous — is learning формасын талап етеді."
+      },
+      {
+        q: "We're _____ to have a surprise party for Harry.",
+        opts: ["planning", "want", "needing", "biting", "spending"],
+        ans: "planning",
+        exp: "We're (we are) формасынан кейін тосын кеш ұйымдастыру ниетін білдіру үшін planning (are planning to have) келеді."
+      },
+      {
+        q: "You can find more information on the company's _____.",
+        opts: ["website", "online", "search engine", "google", "network"],
+        ans: "website",
+        exp: "«Компанияның сайтынан» мағынасына website зат есімі дұрыс."
+      },
+      {
+        q: "I don't _____ to buy a new phone. This one's perfectly good.",
+        opts: ["need", "hope", "learn", "get", "be"],
+        ans: "need",
+        exp: "Мағынасына («жаңа телефон сатып алудың қажеті жоқ, мынау жап-жақсы») need етістігі сай келеді."
+      },
+      {
+        q: "Carla is 13. She's _____ school.",
+        opts: ["at", "on", "with", "in", "about"],
+        ans: "at",
+        exp: "Be at school — «мектепте оқу / мектепте болу» тұрақты тіркесі."
+      },
+      {
+        q: "She's a _____. She works for The Times newspaper.",
+        opts: ["journalist", "teacher", "waitress", "vet", "dentist"],
+        ans: "journalist",
+        exp: "Газетте (newspaper) жұмыс істейтін маман — journalist («журналист»)."
+      },
+      {
+        q: "I don't have a job. I'm _____.",
+        opts: ["retired", "doctor", "architect", "politician", "soldier"],
+        ans: "retired",
+        exp: "Жұмысы жоқ / зейнеттегі адамға қатысты retired («зейнетте / жұмыс істемейтін») сөзі дұрыс."
+      },
+      {
+        q: "Do you work _____ an office?",
+        opts: ["in", "on", "by", "at", "to"],
+        ans: "in",
+        exp: "Кеңсенің ішінде жұмыс істеу — in an office («кеңседе»)."
+      },
+      {
+        q: "David's a _____. He works at an Italian restaurant.",
+        opts: ["waiter", "shop assistant", "bank manager", "waitress", "lawyer"],
+        ans: "waiter",
+        exp: "David — ер адамның есімі, мейрамханада жұмыс істейді — waiter («даяшы»)."
+      }
+    ];
+
+    const TOTAL_SECONDS = 50 * 60;
+    const TEST_SIZE = 25;
+    const LETTERS = ["A", "B", "C", "D", "E"];
+
+    let currentQuestions = [];
+    let userAnswers = {};
+    let mistakePool = [];
+    let remainingSec = TOTAL_SECONDS;
+    let paused = false;
+    let finished = false;
+    let timerId = null;
+
+    const quizContainer = document.getElementById("quizContainer");
+    const progressBadge = document.getElementById("progressBadge");
+    const timerBadge = document.getElementById("timerBadge");
+    const mistakesBtn = document.getElementById("mistakesBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const finishBtn = document.getElementById("finishBtn");
+    const newTestBtn = document.getElementById("newTestBtn");
+    const resultBox = document.getElementById("resultBox");
+    const scoreText = document.getElementById("scoreText");
+    const scoreDetails = document.getElementById("scoreDetails");
+    const modeLabel = document.getElementById("modeLabel");
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      timerBadge.textContent = formatTime(remainingSec);
+      timerBadge.classList.remove("warn", "danger");
+      if (remainingSec <= 120) timerBadge.classList.add("danger");
+      else if (remainingSec <= 600) timerBadge.classList.add("warn");
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (!paused && !finished) {
+          remainingSec--;
+          updateTimerUI();
+          if (remainingSec <= 0) {
+            remainingSec = 0;
+            updateTimerUI();
+            finishTest(true);
+          }
+        }
+      }, 1000);
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      progressBadge.textContent = `Жауап берілді: ${answeredCount} / ${currentQuestions.length}`;
+    }
+
+    function renderTest(sourceList, label) {
+      finished = false;
+      paused = false;
+      pauseBtn.textContent = "Кідірту";
+      remainingSec = TOTAL_SECONDS;
+      updateTimerUI();
+      startTimer();
+
+      userAnswers = {};
+      resultBox.classList.remove("show");
+      modeLabel.textContent = label;
+
+      currentQuestions = sourceList.map((item) => ({
+        q: item.q,
+        ans: item.ans,
+        exp: item.exp,
+        rawOpts: item.opts,
+        shuffledOpts: shuffle(item.opts)
+      }));
+
+      updateProgress();
+      quizContainer.innerHTML = "";
+
+      currentQuestions.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.dataset.qIdx = idx;
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        meta.textContent = `Сұрақ ${idx + 1} / ${currentQuestions.length}`;
+
+        const qEl = document.createElement("div");
+        qEl.className = "q-text";
+        qEl.textContent = item.q;
+
+        const optsWrap = document.createElement("div");
+        optsWrap.className = "opts";
+
+        item.shuffledOpts.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          btn.dataset.val = optText;
+
+          const keySpan = document.createElement("span");
+          keySpan.className = "opt-key";
+          keySpan.textContent = `${LETTERS[oIdx] || oIdx + 1}.`;
+
+          const txtSpan = document.createElement("span");
+          txtSpan.textContent = optText;
+
+          btn.appendChild(keySpan);
+          btn.appendChild(txtSpan);
+
+          btn.addEventListener("click", () => handleSelect(idx, optText));
+          optsWrap.appendChild(btn);
+        });
+
+        const expEl = document.createElement("div");
+        expEl.className = "explanation";
+        expEl.innerHTML = `<strong>Түсіндірме:</strong> ${item.exp}`;
+
+        card.appendChild(meta);
+        card.appendChild(qEl);
+        card.appendChild(optsWrap);
+        card.appendChild(expEl);
+        quizContainer.appendChild(card);
+      });
+    }
+
+    function handleSelect(qIdx, chosen) {
+      if (finished || userAnswers[qIdx] !== undefined) return;
+      userAnswers[qIdx] = chosen;
+      updateProgress();
+
+      const item = currentQuestions[qIdx];
+      const card = quizContainer.querySelector(`.q-card[data-q-idx="${qIdx}"]`);
+      const buttons = card.querySelectorAll("button.opt");
+
+      buttons.forEach((b) => {
+        b.disabled = true;
+        const val = b.dataset.val;
+        if (val === item.ans) {
+          b.classList.add("correct");
+        } else if (val === chosen && chosen !== item.ans) {
+          b.classList.add("wrong");
+        }
+      });
+
+      const expEl = card.querySelector(".explanation");
+      expEl.classList.add("show");
+    }
+
+    function finishTest(byTimeout) {
+      if (finished) return;
+      finished = true;
+      clearInterval(timerId);
+
+      let correct = 0;
+      const newMistakes = [];
+
+      currentQuestions.forEach((item, idx) => {
+        const chosen = userAnswers[idx];
+        if (chosen === item.ans) {
+          correct++;
+        } else {
+          newMistakes.push({
+            q: item.q,
+            opts: item.rawOpts,
+            ans: item.ans,
+            exp: item.exp
+          });
+        }
+        const card = quizContainer.querySelector(`.q-card[data-q-idx="${idx}"]`);
+        card.querySelectorAll("button.opt").forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.val === item.ans) b.classList.add("correct");
+          else if (b.dataset.val === chosen) b.classList.add("wrong");
+        });
+        card.querySelector(".explanation").classList.add("show");
+      });
+
+      mistakePool = newMistakes;
+      mistakesBtn.textContent = `Тек қателерді өту (${mistakePool.length})`;
+      mistakesBtn.disabled = mistakePool.length === 0;
+
+      const total = currentQuestions.length;
+      const pct = Math.round((correct / total) * 100);
+      scoreText.textContent = `Нәтиже: ${total} сұрақтан ${correct} дұрыс (${pct}%)`;
+      scoreDetails.textContent = byTimeout
+        ? "50:00 уақыт аяқталды. Дұрыс жауаптар мен түсіндірмелер ашылды."
+        : `Қате / жауапсыз: ${total - correct}. 100 сұрақтан жаңа іріктеу үшін «Жаңа тест (25 сұрақ)» батырмасын бас.`;
+      resultBox.classList.add("show");
+      resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    newTestBtn.addEventListener("click", () => {
+      const sample = shuffle(BANK).slice(0, TEST_SIZE);
+      renderTest(sample, "Режим: кездейсоқ таңдау (100-ден 25) + түсіндірмелер");
+    });
+
+    mistakesBtn.addEventListener("click", () => {
+      if (!mistakePool.length) return;
+      renderTest(shuffle(mistakePool), `Қатемен жұмыс (${mistakePool.length} сұрақ)`);
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (finished) return;
+      paused = !paused;
+      pauseBtn.textContent = paused ? "Жалғастыру" : "Кідірту";
+    });
+
+    finishBtn.addEventListener("click", () => finishTest(false));
+
+    renderTest(shuffle(BANK).slice(0, TEST_SIZE), "Режим: кездейсоқ таңдау (100-ден 25) + түсіндірмелер");
+  </script>
+</body>
+</html>
